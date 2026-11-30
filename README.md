@@ -63,6 +63,6 @@ Na primeira tentativa, escrevi `[login]` em minúsculo e o systemd ignorou o arq
 ## Próximos passos
 
 - Segurança: login por chave SSH e firewall (`ufw`)
-- Redes: reservar o IP do servidor no roteador e montar um bloqueador de anúncios pra a rede de casa
+- Redes: reservar o IP do servidor no roteador e montar um bloqueador de anúncios pra rede de casa
 - Automação: Docker, monitoramento e backups agendados
 - Hardware: trocar o HD por um SSD e avaliar a expansão de memória
