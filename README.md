@@ -1,0 +1,68 @@
+# homelab
+
+Meu laboratório de infraestrutura em casa: um notebook antigo transformado em servidor Linux, onde pratico administração de sistemas, redes e automação.
+
+## Hardware
+
+| Componente | Detalhe |
+| --- | --- |
+| Máquina | Notebook (uso como servidor, funcionando com a tampa fechada) |
+| Processador | Intel Core i3-1115G4 (2 núcleos, 4 threads) |
+| Memória | 4 GB de RAM |
+| Armazenamento | HD WD Blue 1 TB, 5.400 rpm |
+| Rede | Wi-Fi Intel AX201 e Ethernet Realtek |
+
+## Sistema
+
+- **Ubuntu Server 26.04.1 LTS**, sem interface gráfica
+- Nome do servidor: `slinky`
+- Acesso remoto por SSH a partir do meu PC
+
+## Por que um servidor sem interface gráfica
+
+O notebook rodava Kubuntu e ficava lento. Pensando no que poderia estar causando aqueles gargalos, cheguei à conclusão: os 4 GB de RAM, consumidos pelo ambiente gráfico KDE Plasma, e o HD de 5.400 rpm eram o que estava atrapalhando o desempenho do notebook. Com o Ubuntu Server, sem interface gráfica, o uso de memória em repouso caiu pra cerca de 10%.
+
+## O que já foi feito
+
+- [x] Gravação do pendrive de instalação (Rufus, partição GPT, modo UEFI)
+- [x] Instalação do Ubuntu Server com LVM e OpenSSH
+- [x] Configuração da rede Wi-Fi durante a instalação
+- [x] Servidor funcionando com a tampa fechada (configuração do `systemd-logind`)
+- [x] Acesso remoto por SSH
+- [ ] Atualização do sistema e ajuste de fuso horário
+- [ ] Login por chave SSH, sem senha
+- [ ] Uso do disco inteiro (`lvextend`)
+- [ ] Pasta compartilhada na rede (Samba)
+
+## Problemas encontrados e soluções
+
+**O Rufus não abria no Kubuntu.**
+O Rufus é um programa de Windows. Gravei o pendrive pelo meu PC principal com Windows. Outra opção seria o ISO Image Writer, do KDE.
+
+**Sem cabo de rede durante a instalação.**
+Preferi fazer a conexão via Wi-Fi. Configurei pelo próprio instalador, que reconheceu a placa Intel AX201 sem drivers extras.
+
+**Erro "Failed to execute shutdown binary" ao reiniciar.**
+O sistema de instalação roda a partir do pendrive e não conseguiu concluir o desligamento. A instalação já estava completa, então apenas desliguei pelo botão, removi o pendrive e liguei de novo.
+
+**O servidor suspendia ao fechar a tampa.**
+Criei o arquivo `/etc/systemd/logind.conf.d/tampa.conf`:
+
+```ini
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+```
+
+Na primeira tentativa, escrevi `[login]` em minúsculo e o systemd ignorou o arquivo inteiro. O nome da seção diferencia maiúsculas de minúsculas.
+
+**O instalador usou só cerca de 100 GB do disco de 1 TB.**
+É o comportamento padrão com LVM: o restante fica livre no grupo de volumes. Próximo passo: estender o volume com `lvextend`.
+
+## Próximos passos
+
+- Segurança: login por chave SSH e firewall (`ufw`)
+- Redes: reservar o IP do servidor no roteador e montar um bloqueador de anúncios pra a rede de casa
+- Automação: Docker, monitoramento e backups agendados
+- Hardware: trocar o HD por um SSD e avaliar a expansão de memória
