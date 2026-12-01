@@ -98,3 +98,29 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `Ctrl + C` | Interrompe o programa que está rodando |
 | `comando --help` | Mostra um resumo do que é o comando |
 | `man comando` | Mostra o manual do comando |
+
+## SSH e segurança
+
+| Comando | O que faz |
+| --- | --- |
+| `ssh-keygen -t ed25519 -C "matheus-pc"` | Cria uma chave pública e uma privada, sendo o -t ed25519 o tipo da chave, e o -C um comentário pra identificar |
+| `ssh-keygen -y -f ~/.ssh/id_ed25519` | Lê a chave privada e mostra a pública equivalente à ela. O -f mostra qual arquivo de chave usar |
+| `ssh -o PubkeyAuthentication=no matheus@192.168.0.10` | Serviu de teste pra tentar conectar, proibindo o uso da chave |
+| `ssh slinky` | Conecta no servidor usando um atalho no arquivo config que guarda o IP e o usuário |
+| `sudo sshd -t` | É o programa do servidor SSH. O -t vê se dá algum erro |
+| `sudo systemctl restart ssh` | Reinicia o SSH pra carregar a configuração nova |
+| `sudo grep -rn "texto" pasta/` | Procura um texto dentro de arquivos. O -r procura em todas as pastas e subpastas, e o -n mostra o número da linha onde encontrou |
+| `icacls arquivo /inheritance:r` | O chmod do windows |
+
+## Símbolos do terminal
+
+| Símbolo | O que faz |
+| --- | --- |
+| `\|` (pipe) | Pega o resultado de um comando e entrega pro próximo |
+| `>>` | Grava o resultado no final de um arquivo |
+| `>` | Grava o resultado num arquivo, apagando o que tinha antes |
+
+**Permissões em número (`chmod 700` e `chmod 600`):** Cada permissão vale um número: r = 4, w = 2, x = 1. Você soma as que quer dar. São três dígitos: o primeiro é o dono, o segundo é o grupo e o terceiro são os outros
+
+chmod 700 = 7, 0, 0. O dono tem tudo (4+2+1 = rwx), e grupo e outros não têm nada. Usado na pasta .ssh
+chmod 600 = 6, 0, 0. O dono pode ler e escrever (4+2 = rw), e o resto não tem nada. Usado no arquivo authorized_keys
