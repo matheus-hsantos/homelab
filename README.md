@@ -30,14 +30,14 @@ O notebook rodava Kubuntu e ficava lento. Pensando no que poderia estar causando
 - [x] Servidor funcionando com a tampa fechada (configuração do `systemd-logind`)
 - [x] Acesso remoto por SSH
 - [x] Atualização do sistema e ajuste de fuso horário
-- [ ] Login por chave SSH, sem senha
+- [x] Login por chave SSH, sem senha
 - [ ] Uso do disco inteiro (`lvextend`)
 - [ ] Pasta compartilhada na rede (Samba)
 
 ## Problemas encontrados e soluções
 
 **O Rufus não abria no Kubuntu.**
-O Rufus é um programa de Windows. Gravei o pendrive pelo meu PC principal com Windows. Outra opção seria o ISO Image Writer, do KDE.
+O Rufus é um programa de Windows. Gravei o pendrive pelo meu PC principal com Windows.
 
 **Sem cabo de rede durante a instalação.**
 Preferi fazer a conexão via Wi-Fi. Configurei pelo próprio instalador, que reconheceu a placa Intel AX201 sem drivers extras.
@@ -60,9 +60,15 @@ Na primeira tentativa, escrevi `[login]` em minúsculo e o systemd ignorou o arq
 **O instalador usou só cerca de 100 GB do disco de 1 TB.**
 É o comportamento padrão com LVM: o restante fica livre no grupo de volumes. Próximo passo: estender o volume com `lvextend`.
 
+**Esqueci que a passphrase tinha sido digitada diferente.**
+Ao criar a chave SSH, a primeira tentativa de passphrase não bateu na confirmação, e a que valeu foi a da segunda tentativa. Depois de desativar o login por senha, a conexão pela chave falhou. Como eu tinha mantido a sessão antiga aberta, não fiquei trancado do lado de fora. Usei `ssh-keygen -y` para testar a passphrase sem conectar no servidor e consegui entrar.
+
+**`ssh slinky` dava "Bad permissions".**
+O arquivo `~/.ssh/config` no Windows herdava permissões de outro usuário do PC, e o SSH se recusa a usar arquivos que outros podem alterar. Resolvi com `icacls`, deixando o arquivo acessível só pelo meu usuário.
+
 ## Próximos passos
 
-- Segurança: login por chave SSH e firewall (`ufw`)
+- Segurança: firewall (`ufw`)
 - Redes: reservar o IP do servidor no roteador e montar um bloqueador de anúncios pra rede de casa
 - Automação: Docker, monitoramento e backups agendados
 - Hardware: trocar o HD por um SSD e avaliar a expansão de memória
