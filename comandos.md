@@ -52,6 +52,16 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `uptime` | Mostra há quanto tempo o servidor está ligado, os usuários conectados e a carga média |
 | `hostname` | Nome do servidor |
 | `date +%H:%M` | Exibe as horas e os minutos no formato escolhido |
+| `df -hT /` | Mesma ideia do df -h acima mas adiciona o -T que inclui o tipo do sistema de arquivos, e o "/" que que limita o resultado à raiz |
+| `sudo vgs` | Mostra os grupos de volumes (como se fossem terrenos) do LVM |
+| `sudo lvs` | Mostra os volumes lógicos (como se fossem as casas construídas nesses terrenos) |
+| `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` | Aumenta um volume lógico. Nesse caso o -l +100%FREE usa todo o espaço livre, o -r aumenta o sistema de arquivos que está dentro, e o caminho no final diz qual volume aumentar |
+
+**PV, VG e LV (LVM):**
+
+- **PV** (*Physical Volume*, volume físico): é o disco ou a partição dele. É o terreno.
+- **VG** (*Volume Group*, grupo de volumes): é a junção de um ou mais PVs em um grupo. É o espaço disponível pra construção.
+- **LV** (*Logical Volume*, volume lógico): a parte do VG que o sistema usa. É a casa construída.
 
 ## Instalação e atualização
 
