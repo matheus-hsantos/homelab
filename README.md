@@ -29,7 +29,7 @@ O notebook rodava Kubuntu e ficava lento. Pensando no que poderia estar causando
 - [x] Configuração da rede Wi-Fi durante a instalação
 - [x] Servidor funcionando com a tampa fechada (configuração do `systemd-logind`)
 - [x] Acesso remoto por SSH
-- [ ] Atualização do sistema e ajuste de fuso horário
+- [x] Atualização do sistema e ajuste de fuso horário
 - [ ] Login por chave SSH, sem senha
 - [ ] Uso do disco inteiro (`lvextend`)
 - [ ] Pasta compartilhada na rede (Samba)
