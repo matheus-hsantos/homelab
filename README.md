@@ -31,7 +31,7 @@ O notebook rodava Kubuntu e ficava lento. Pensando no que poderia estar causando
 - [x] Acesso remoto por SSH
 - [x] Atualização do sistema e ajuste de fuso horário
 - [x] Login por chave SSH, sem senha
-- [ ] Uso do disco inteiro (`lvextend`)
+- [x] Uso do disco inteiro (`lvextend`)
 - [ ] Pasta compartilhada na rede (Samba)
 
 ## Problemas encontrados e soluções
@@ -58,7 +58,17 @@ HandleLidSwitchDocked=ignore
 Na primeira tentativa, escrevi `[login]` em minúsculo e o systemd ignorou o arquivo inteiro. O nome da seção diferencia maiúsculas de minúsculas.
 
 **O instalador usou só cerca de 100 GB do disco de 1 TB.**
-É o comportamento padrão com LVM: o restante fica livre no grupo de volumes. Próximo passo: estender o volume com `lvextend`.
+É o padrão com LVM. O restante fica livre no grupo de volumes. Estendi o volume lógico com o servidor ligado, sem formatar nada:
+
+```bash
+sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+```
+
+| | Antes | Depois |
+| --- | --- | --- |
+| Volume lógico (`lvs`) | 100 GB | 928 GB |
+| Espaço livre no grupo (`vgs`) | 828 GB | 0 |
+| Sistema de arquivos (`df -h`) | 98 GB | 914 GB |
 
 **Esqueci que a passphrase tinha sido digitada diferente.**
 Ao criar a chave SSH, a primeira tentativa de passphrase não bateu na confirmação, e a que valeu foi a da segunda tentativa. Depois de desativar o login por senha, a conexão pela chave falhou. Como eu tinha mantido a sessão antiga aberta, não fiquei trancado do lado de fora. Usei `ssh-keygen -y` para testar a passphrase sem conectar no servidor e consegui entrar.
