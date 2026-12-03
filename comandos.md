@@ -134,3 +134,18 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 
 chmod 700 = 7, 0, 0. O dono tem tudo (4+2+1 = rwx), e grupo e outros não têm nada. Usado na pasta .ssh
 chmod 600 = 6, 0, 0. O dono pode ler e escrever (4+2 = rw), e o resto não tem nada. Usado no arquivo authorized_keys
+
+## Samba e serviços
+
+| Comando | O que faz |
+| --- | --- |
+| `sudo apt install samba` | Instala o Samba, aplicação que compartilha pastas linux com windows |
+| `sudo chown matheus:matheus /srv/compartilhado` | chown significa change owner e esse comando é usado pra trocar o o dono do arquivo. Nesse caso o usuário dono (o primeiro matheus), e o grupo (o segundo matheus) |
+| `ls -ld /srv/compartilhado` | o -d mostra as informações da própria pasta, em vez do que tem dentro dela |
+| `sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak` | Copia o arquivo |
+| `sudo smbpasswd -a matheus` | Cria uma senha do Samba pro meu usuário matheus |
+| `testparm` | Confere se tem algum erro |
+| `sudo systemctl restart smbd` | Reinicia o Samba pra ler alguma configuração nova |
+| `systemctl status smbd` | Mostra se o serviço está funcionando |
+
+**Silêncio no terminal:** Na maioria dos casos quer dizer que funcionou, só quando dá erro
