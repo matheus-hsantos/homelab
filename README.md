@@ -32,7 +32,27 @@ O notebook rodava Kubuntu e ficava lento. Pensando no que poderia estar causando
 - [x] Atualização do sistema e ajuste de fuso horário
 - [x] Login por chave SSH, sem senha
 - [x] Uso do disco inteiro (`lvextend`)
-- [ ] Pasta compartilhada na rede (Samba)
+- [x] Pasta compartilhada na rede (Samba)
+
+## Serviços
+
+### Pasta compartilhada na rede (Samba)
+
+Uma pasta do servidor acessível pelo Explorador de Arquivos do Windows, mapeada no meu PC como a unidade `Z:`. Uso para guardar arquivos grandes e liberar espaço no SSD do PC.
+
+- Pasta no servidor: `/srv/compartilhado`, com o meu usuário como dono
+- Acesso no Windows: `\\192.168.0.10\compartilhado`
+- Autenticação com usuário e senha próprios do Samba
+
+Configuração adicionada ao final de `/etc/samba/smb.conf` (com backup do arquivo original antes da alteração):
+
+```ini
+[compartilhado]
+   path = /srv/compartilhado
+   browseable = yes
+   read only = no
+   valid users = matheus
+```
 
 ## Problemas encontrados e soluções
 
