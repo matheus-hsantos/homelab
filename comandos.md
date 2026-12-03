@@ -142,7 +142,7 @@ chmod 600 = 6, 0, 0. O dono pode ler e escrever (4+2 = rw), e o resto não tem n
 | `sudo apt install samba` | Instala o Samba, aplicação que compartilha pastas linux com windows |
 | `sudo chown matheus:matheus /srv/compartilhado` | chown significa change owner e esse comando é usado pra trocar o o dono do arquivo. Nesse caso o usuário dono (o primeiro matheus), e o grupo (o segundo matheus) |
 | `ls -ld /srv/compartilhado` | o -d mostra as informações da própria pasta, em vez do que tem dentro dela |
-| `sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak` | Copia o arquivo |
+| `sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak` | Copia o arquivo /etc/samba/smb.conf e salva o backup, nesse caso, como /etc/samba/smb.conf.bak |
 | `sudo smbpasswd -a matheus` | Cria uma senha do Samba pro meu usuário matheus |
 | `testparm` | Confere se tem algum erro |
 | `sudo systemctl restart smbd` | Reinicia o Samba pra ler alguma configuração nova |
