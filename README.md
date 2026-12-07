@@ -96,6 +96,41 @@ Ao criar a chave SSH, a primeira tentativa de passphrase não bateu na confirma�
 **`ssh slinky` dava "Bad permissions".**
 O arquivo `~/.ssh/config` no Windows herdava permissões de outro usuário do PC, e o SSH se recusa a usar arquivos que outros podem alterar. Resolvi com `icacls`, deixando o arquivo acessível só pelo meu usuário.
 
+### Ping alto para o servidor (Wi-Fi em modo de economia)
+
+**Sintoma:** o `ping` do PC para o servidor dava entre 34 e 78 ms, mais lento
+que o ping para o Google (13 a 29 ms), mesmo com o servidor na mesma casa.
+
+**Investigação:**
+- `ip a` mostrou que o servidor está no Wi-Fi (placa `wlo1`).
+- `iw dev wlo1 link` mostrou sinal bom (-45 dBm), então o problema não era distância.
+- `iw dev wlo1 get power_save` mostrou `Power save: on`: a placa "cochilava"
+  entre um pacote e outro para economizar energia.
+
+**Teste:** desliguei a economia com `sudo iw dev wlo1 set power_save off`
+e o ping caiu de **56 ms para 3 ms** de média.
+
+**Solução permanente:** como essa configuração volta ao padrão no reboot, criei
+um serviço do systemd que a desliga em todo boot:
+
+```ini
+# /etc/systemd/system/wifi-sem-economia.service
+[Unit]
+Description=Desliga a economia de energia do Wi-Fi
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/iw dev wlo1 set power_save off
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Ativei com `sudo systemctl daemon-reload` e `sudo systemctl enable wifi-sem-economia.service`,
+reiniciei e confirmei `Power save: off` e `status=0/SUCCESS`.
+
 ## Próximos passos
 
 - Segurança: firewall (`ufw`)
