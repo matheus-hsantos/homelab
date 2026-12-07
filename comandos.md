@@ -56,6 +56,7 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `sudo vgs` | Mostra os grupos de volumes (como se fossem terrenos) do LVM |
 | `sudo lvs` | Mostra os volumes lógicos (como se fossem as casas construídas nesses terrenos) |
 | `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` | Aumenta um volume lógico. Nesse caso o -l +100%FREE usa todo o espaço livre, o -r aumenta o sistema de arquivos que está dentro, e o caminho no final diz qual volume aumentar |
+| `which iw` | Mostra o caminho completo de onde um comando está instalado (ex.: `/usr/sbin/iw`). Serviços do systemd precisam do caminho completo |
 
 **PV, VG e LV (LVM):**
 
@@ -90,6 +91,24 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `ip a` | Lista todas as placas de rede e qual endereço ip cada uma recebeu |
 | `ssh matheus@192.168.0.10` | Conecta ao servidor Slinky |
 | `exit` | Sai do servidor Slinky |
+| `iw dev wlo1 link` | Mostra a conexão Wi-Fi atual. `iw` é a ferramenta de Wi-Fi, `dev wlo1` escolhe a placa e `link` pede a conexão. Mostra a rede (SSID), o sinal em dBm e a velocidade |
+| `iw dev wlo1 get power_save` | Mostra se a economia de energia do Wi-Fi está ligada (`on`) ou desligada (`off`). `get` = consultar |
+| `sudo iw dev wlo1 set power_save off` | Desliga a economia de energia do Wi-Fi. `set` = definir. É temporário: volta ao padrão quando o servidor reinicia |
+| `ipconfig /all` *(Windows)* | Mostra a configuração de rede completa do PC: IP, máscara, gateway, servidor DHCP, DNS e endereço MAC |
+| `ping 192.168.0.10` | Envia 4 pacotes pra um aparelho e mede quanto tempo levam pra voltar. Com um nome (`ping google.com`), o DNS traduz o nome pro IP antes |
+| `tracert google.com` *(Windows)* | Mostra cada "salto" (equipamento) do caminho até o destino. Linhas com `*` são equipamentos que não respondem ao teste, mas repassam os pacotes |
+| `tracert -4 google.com` *(Windows)* | O mesmo, forçando IPv4 (`-4`). Mais fácil de ler, e muitos equipamentos aparecem com nome |
+
+**Como ler o resultado:**
+
+| Termo | Significado |
+| --- | --- |
+| `tempo=3ms` | Tempo de ida e volta do pacote. Na rede de casa, o normal é entre 1 e 5 ms |
+| `TTL=64` | Valor inicial padrão de cada sistema: Linux usa 64 e Windows usa 128 |
+| `0% de perda` | Todos os pacotes voltaram |
+| `signal: -45 dBm` | Força do sinal Wi-Fi. Quanto mais perto de zero, melhor. Entre -30 e -60 é bom, abaixo de -70 é fraco |
+| `wlo1` | Placa de Wi-Fi (`wl` = wireless, `o` = onboard). Placas de cabo começam com `en` |
+| `link/ether` | Endereço MAC da placa: a identidade física dela. O IP pode mudar, o MAC normalmente não |
 
 ## Scripts
 
@@ -147,5 +166,24 @@ chmod 600 = 6, 0, 0. O dono pode ler e escrever (4+2 = rw), e o resto não tem n
 | `testparm` | Confere se tem algum erro |
 | `sudo systemctl restart smbd` | Reinicia o Samba pra ler alguma configuração nova |
 | `systemctl status smbd` | Mostra se o serviço está funcionando |
+| `sudo nano /etc/systemd/system/wifi-sem-economia.service` | Cria um serviço próprio. `/etc/systemd/system/` é a pasta dos serviços criados pelo administrador |
+| `sudo systemctl daemon-reload` | Faz o systemd reler os arquivos de serviço. Usar sempre depois de criar ou editar um |
+| `sudo systemctl enable wifi-sem-economia.service` | Ativa o serviço pra rodar automaticamente em todo boot |
 
-**Silêncio no terminal:** Na maioria dos casos quer dizer que funcionou, só quando dá erro
+**Partes de um arquivo de serviço:**
+
+| Linha | Significado |
+| --- | --- |
+| `[Unit]` | Informações gerais do serviço |
+| `Description=` | Nome que aparece no `systemctl status` |
+| `After=network-online.target` | Só rodar depois que a rede estiver conectada |
+| `Wants=network-online.target` | Pede que a etapa "rede conectada" aconteça |
+| `[Service]` | O que o serviço faz |
+| `Type=oneshot` | Roda uma vez e termina (diferente do `smbd`, que fica rodando sempre) |
+| `ExecStart=` | O comando a executar, com caminho completo |
+| `[Install]` | Quando o serviço é ativado |
+| `WantedBy=multi-user.target` | Rodar no boot normal do servidor |
+
+**`status=0/SUCCESS`:** no Linux, código 0 significa sucesso. Qualquer outro número é erro.
+
+**Silêncio no terminal:** Na maioria dos casos quer dizer que funcionou. O terminal só mostra mensagem quando dá erro
