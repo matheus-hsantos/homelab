@@ -31,6 +31,6 @@ Quando "a rede não funciona", conferir duas coisas: **tem link?** (cabo) e **te
 
 ## Prints
 
-![Escritório](<img width="1672" height="1122" alt="Screenshot 2026-12-08 231614" src="https://github.com/user-attachments/assets/f061c818-dcd4-475e-994a-ff1fb5e446df" />)
-![Rack](<img width="836" height="755" alt="Screenshot 2026-12-08 231636" src="https://github.com/user-attachments/assets/d36713a5-2b9a-4de9-a5ba-a472f3e01648" />)
-![Resultado](<img width="494" height="255" alt="Screenshot 2026-12-08 231557" src="https://github.com/user-attachments/assets/23517c22-de78-4060-af32-fd86f5bb50e6" />)
+![Escritório](escritorio.png)
+![Rack](rack.png)
+![Resultado](resultado.png)
