@@ -131,6 +131,10 @@ WantedBy=multi-user.target
 Ativei com `sudo systemctl daemon-reload` e `sudo systemctl enable wifi-sem-economia.service`,
 reiniciei e confirmei `Power save: off` e `status=0/SUCCESS`.
 
+## Estudos de rede
+
+- [Cabeamento estruturado no Packet Tracer](estudos-redes/01-cabeamento-estruturado/)
+
 ## Próximos passos
 
 - Segurança: firewall (`ufw`)
