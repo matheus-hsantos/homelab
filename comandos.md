@@ -187,3 +187,19 @@ chmod 600 = 6, 0, 0. O dono pode ler e escrever (4+2 = rw), e o resto não tem n
 **`status=0/SUCCESS`:** no Linux, código 0 significa sucesso. Qualquer outro número é erro.
 
 **Silêncio no terminal:** Na maioria dos casos quer dizer que funcionou. O terminal só mostra mensagem quando dá erro
+
+## Firewall (ufw)
+
+| Comando | O que faz |
+| --- | --- |
+| `sudo ufw status` | Mostra se o firewall está ligado (active) ou desligado (inactive) |
+| `sudo ufw default deny incoming` | Regra geral: bloquear tudo que chega |
+| `sudo ufw default allow outgoing` | Regra geral: liberar tudo que sai |
+| `sudo ufw allow from 192.168.0.0/24 to any port 22 proto tcp` | Libera o SSH (porta 22, TCP) só para aparelhos da rede de casa |
+| `sudo ufw allow from 192.168.0.0/24 to any app Samba` | Libera todas as portas do Samba, usando um perfil pronto, só para a rede de casa |
+| `sudo ufw show added` | Mostra as regras adicionadas, mesmo com o firewall desligado |
+| `sudo ufw enable` | Liga o firewall, que passa a ligar sozinho no boot |
+| `sudo ufw status verbose` | Mostra o estado, as regras gerais e as exceções |
+| `sudo ufw disable` | Desliga o firewall (saída de emergência) |
+
+**`/24`:** outra forma de escrever a máscara 255.255.255.0. Os três primeiros números são fixos e só o último muda: `192.168.0.0/24` = todos os aparelhos `192.168.0.___`.
