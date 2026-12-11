@@ -135,6 +135,18 @@ reiniciei e confirmei `Power save: off` e `status=0/SUCCESS`.
 
 - [Cabeamento estruturado no Packet Tracer](estudos-redes/01-cabeamento-estruturado/)
 
+### IP fixo (reserva no roteador)
+
+O roteador entrega IPs por DHCP com validade de 1 hora, e o IP de um aparelho pode mudar
+(meu PC já passou de 192.168.0.6 para 192.168.0.9).
+Como o `ssh slinky` e a pasta `Z:` dependem do IP do servidor, criei uma reserva no roteador:
+
+| Aparelho | IP | MAC (placa `wlo1`) |
+| --- | --- | --- |
+| slinky | 192.168.0.10 | 14:85:7F:81:21:21 |
+
+Testei reiniciando o servidor: ele voltou com o mesmo IP.
+
 ## Próximos passos
 
 - Segurança: firewall (`ufw`)
