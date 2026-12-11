@@ -147,6 +147,21 @@ Como o `ssh slinky` e a pasta `Z:` dependem do IP do servidor, criei uma reserva
 
 Testei reiniciando o servidor: ele voltou com o mesmo IP.
 
+### Firewall (ufw)
+
+Regra geral: bloquear tudo que chega e liberar tudo que sai. Exceções só para a rede de casa (192.168.0.0/24):
+
+| Porta | Serviço |
+| --- | --- |
+| 22/tcp | SSH |
+| 137,138/udp e 139,445/tcp | Samba |
+
+Liberei o SSH **antes** de ligar o firewall e mantive uma sessão SSH aberta como reserva, para não ficar trancado fora do servidor.
+
+**Problema:** depois de ligar o firewall, o `Z:` deu "Nome de usuário ou senha incorretos".
+Essa mensagem mostrou que a conexão chegava ao Samba, então o firewall não era o culpado.
+O Windows não tinha salvado as credenciais do Samba. Remapeei a unidade marcando "Lembrar minhas credenciais".
+
 ## Próximos passos
 
 - Segurança: firewall (`ufw`)
