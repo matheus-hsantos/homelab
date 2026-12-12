@@ -162,6 +162,61 @@ Liberei o SSH **antes** de ligar o firewall e mantive uma sessão SSH aberta com
 Essa mensagem mostrou que a conexão chegava ao Samba, então o firewall não era o culpado.
 O Windows não tinha salvado as credenciais do Samba. Remapeei a unidade marcando "Lembrar minhas credenciais".
 
+### Bloqueador de anúncios (AdGuard Home)
+
+O AdGuard Home funciona como o DNS da rede: quando um aparelho pergunta o endereço de um
+domínio de anúncio ou rastreamento, ele responde "não existe" (`0.0.0.0`). Os pedidos
+permitidos são repassados ao Cloudflare de forma criptografada (DNS over HTTPS).
+
+**Estado atual:** em teste só no meu PC. Depois de uma semana sem problemas, a ideia é
+configurar o roteador para a casa toda, com o DNS da operadora como reserva.
+
+**Instalação:** script oficial da AdGuard. Ele foi instalado em `/opt/AdGuardHome` como serviço do systemd.
+
+#### Problema 1: porta 53 ocupada
+
+O DNS usa a porta 53, que já era usada pelo `systemd-resolved`, o DNS interno do Ubuntu.
+Descobri com `sudo ss -tulpn | grep ':53 '` e desliguei só a "escuta" dele:
+
+```ini
+# /etc/systemd/resolved.conf.d/adguardhome.conf
+[Resolve]
+DNSStubListener=no
+```
+
+O próprio servidor continua usando o DNS da operadora. Assim, se o AdGuard falhar, o servidor não fica sem DNS.
+
+#### Firewall
+
+| Porta | Uso |
+| --- | --- |
+| 53 (TCP e UDP) | DNS |
+| 80/tcp | Painel web |
+
+A porta 3000 (assistente de instalação) foi liberada só durante a configuração e depois fechada.
+
+#### Problema 2: vazamento pelo IPv6
+
+Configurei o DNS do PC para `192.168.0.10`, mas o `nslookup` mostrou que quem respondia
+era o DNS **IPv6 da operadora**, que o Windows recebia automaticamente e usava primeiro.
+Testando direto com `nslookup doubleclick.net 192.168.0.10`, o AdGuard bloqueava normalmente,
+então o problema era só o Windows perguntar para o servidor errado.
+Solução no PC: desligar o IPv6 na placa de rede. Na casa toda, isso vai precisar ser resolvido no roteador.
+
+#### Resultado
+
+- `nslookup doubleclick.net` responde `0.0.0.0`.
+- No site do ge, os espaços de anúncio ficaram vazios, e o Query log mostrou os pedidos bloqueados
+  (`securepubads.g.doubleclick.net`, `ads.rubiconproject.com`), além de rastreadores
+  como `horizon-track.globo.com` e o Google Analytics.
+- Limitação: o bloqueio por DNS não remove anúncios que vêm do mesmo domínio do conteúdo
+  (YouTube, posts patrocinados de redes sociais).
+
+#### Privacidade
+
+O Query log mostra os sites que cada aparelho acessa. Antes de usar na casa toda,
+vou avisar a família e reduzir o tempo de retenção dos logs.
+
 ## Próximos passos
 
 - Segurança: firewall (`ufw`)
