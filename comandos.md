@@ -24,6 +24,8 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `sudo mkdir -p /etc/systemd/logind.conf.d` | Dá autorização de administrador pra criar o logind.conf.d dentro dos diretórios /etc/systemd/ com a segurança do -p que cria o que não existir |
 | `nano notas.txt` | Cria o arquivo, e se ele já existe, abre o editor pra alterar o conteúdo |
 | `cat notas.txt` | Mostra o conteúdo de notas.txt |
+| `sudo mv /etc/resolv.conf /etc/resolv.conf.backup` | Move ou renomeia um arquivo. Aqui foi usado para guardar um backup |
+| `sudo ln -s /run/systemd/resolve/resolv.conf /etc/resolv.conf` | Cria um atalho (link simbólico): o segundo caminho passa a apontar para o primeiro |
 
 **Atalhos do nano:**
 
@@ -57,6 +59,9 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `sudo lvs` | Mostra os volumes lógicos (como se fossem as casas construídas nesses terrenos) |
 | `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` | Aumenta um volume lógico. Nesse caso o -l +100%FREE usa todo o espaço livre, o -r aumenta o sistema de arquivos que está dentro, e o caminho no final diz qual volume aumentar |
 | `which iw` | Mostra o caminho completo de onde um comando está instalado (ex.: `/usr/sbin/iw`). Serviços do systemd precisam do caminho completo |
+| `sudo ss -tulpn` | Mostra as portas em uso e qual programa usa cada uma. `-t` TCP, `-u` UDP, `-l` só portas escutando, `-p` mostra o programa, `-n` mostra números |
+| `sudo ss -tulpn \| grep ':53 '` | O mesmo, filtrando só a porta 53 |
+| `sudo systemctl restart systemd-resolved` | Reinicia o DNS interno do Ubuntu pra aplicar uma configuração nova |
 
 **PV, VG e LV (LVM):**
 
@@ -73,6 +78,7 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `sudo apt upgrade -y` | Instala as atualizações pendentes. O -y responde 'sim' pra confirmação |
 | `sudo apt install tree` | Instala o aplicativo tree |
 | `comando1 && comando2` | Permite executar dois comandos, um seguido do outro se o primeiro funcionar |
+| `curl -s -S -L URL \| sh -s -- -v` | Baixa um script (`curl`) e entrega pro `sh` executar. Só usar com fontes oficiais e confiáveis |
 
 ## Configuração do servidor
 
@@ -98,6 +104,11 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `ping 192.168.0.10` | Envia 4 pacotes pra um aparelho e mede quanto tempo levam pra voltar. Com um nome (`ping google.com`), o DNS traduz o nome pro IP antes |
 | `tracert google.com` *(Windows)* | Mostra cada "salto" (equipamento) do caminho até o destino. Linhas com `*` são equipamentos que não respondem ao teste, mas repassam os pacotes |
 | `tracert -4 google.com` *(Windows)* | O mesmo, forçando IPv4 (`-4`). Mais fácil de ler, e muitos equipamentos aparecem com nome |
+| `ping -c 3 google.com` | No Linux, o ping não para sozinho. `-c 3` manda só 3 pacotes |
+| `nslookup google.com` *(Windows)* | Pergunta ao DNS o endereço de um site. A linha "Servidor/Address" mostra quem respondeu |
+| `nslookup doubleclick.net 192.168.0.10` *(Windows)* | Pergunta direto a um servidor DNS específico, ignorando a configuração do PC |
+| `ipconfig /flushdns` *(Windows)* | Apaga o cache de DNS do Windows. Precisa do PowerShell como administrador |
+| `ncpa.cpl` *(Windows, em Win + R)* | Abre a lista de placas de rede, onde dá pra ligar ou desligar o IPv6 |
 
 **Como ler o resultado:**
 
@@ -201,5 +212,7 @@ chmod 600 = 6, 0, 0. O dono pode ler e escrever (4+2 = rw), e o resto não tem n
 | `sudo ufw enable` | Liga o firewall, que passa a ligar sozinho no boot |
 | `sudo ufw status verbose` | Mostra o estado, as regras gerais e as exceções |
 | `sudo ufw disable` | Desliga o firewall (saída de emergência) |
+| `sudo ufw allow from 192.168.0.0/24 to any port 53` | Sem `proto`, libera TCP e UDP ao mesmo tempo |
+| `sudo ufw delete allow ...` | Apaga uma regra. Basta repetir a regra exatamente como foi criada, com `delete` antes |
 
 **`/24`:** outra forma de escrever a máscara 255.255.255.0. Os três primeiros números são fixos e só o último muda: `192.168.0.0/24` = todos os aparelhos `192.168.0.___`.
