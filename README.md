@@ -217,6 +217,17 @@ Solução no PC: desligar o IPv6 na placa de rede. Na casa toda, isso vai precis
 O Query log mostra os sites que cada aparelho acessa. Antes de usar na casa toda,
 vou avisar a família e reduzir o tempo de retenção dos logs.
 
+## Mapa da rede de casa
+
+```mermaid
+flowchart TD
+    Internet((Internet / operadora)) --- Roteador["Roteador ARRIS<br>192.168.0.1<br>DHCP: .2 a .254"]
+    Roteador -- cabo --> PC["PC Windows<br>IP via DHCP"]
+    Roteador -- Wi-Fi 2,4 GHz --> Slinky["slinky · Ubuntu Server<br>192.168.0.10 (reservado)<br>SSH · Samba · AdGuard"]
+    Roteador -- Wi-Fi --> Outros["Celulares e outros aparelhos<br>IP via DHCP"]
+    PC -. DNS .-> Slinky
+```
+
 ## Próximos passos
 
 - Segurança: firewall (`ufw`)
