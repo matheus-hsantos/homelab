@@ -33,6 +33,11 @@ O notebook rodava Kubuntu e ficava lento. Pensando no que poderia estar causando
 - [x] Login por chave SSH, sem senha
 - [x] Uso do disco inteiro (`lvextend`)
 - [x] Pasta compartilhada na rede (Samba)
+- [x] Correção da latência do Wi-Fi (serviço do systemd que desliga a economia de energia)
+- [x] IP fixo do servidor (reserva no roteador)
+- [x] Firewall (`ufw`) com acesso liberado só para a rede de casa
+- [x] DNS com bloqueio de anúncios (AdGuard Home), em teste no meu PC
+- [x] Mapa da rede de casa
 
 ## Serviços
 
@@ -53,6 +58,44 @@ Configuração adicionada ao final de `/etc/samba/smb.conf` (com backup do arqui
    read only = no
    valid users = matheus
 ```
+
+### IP fixo (reserva no roteador)
+
+O roteador entrega IPs por DHCP com validade de 1 hora, e o IP de um aparelho pode mudar
+(meu PC já passou de 192.168.0.6 para 192.168.0.9).
+Como o `ssh slinky` e a pasta `Z:` dependem do IP do servidor, criei uma reserva no roteador:
+
+| Aparelho | IP | Vinculado a |
+| --- | --- | --- |
+| slinky | 192.168.0.10 | MAC da placa Wi-Fi `wlo1` |
+
+Testei reiniciando o servidor: ele voltou com o mesmo IP.
+
+### Firewall (ufw)
+
+Regra geral: bloquear tudo que chega e liberar tudo que sai. Exceções só para a rede de casa (192.168.0.0/24):
+
+| Porta | Serviço |
+| --- | --- |
+| 22/tcp | SSH |
+| 137,138/udp e 139,445/tcp | Samba |
+
+Liberei o SSH **antes** de ligar o firewall e mantive uma sessão SSH aberta como reserva, para não ficar trancado fora do servidor.
+
+**Problema:** depois de ligar o firewall, o `Z:` deu "Nome de usuário ou senha incorretos".
+Essa mensagem mostrou que a conexão chegava ao Samba, então o firewall não era o culpado.
+O Windows não tinha salvado as credenciais do Samba. Remapeei a unidade marcando "Lembrar minhas credenciais".
+
+### Bloqueador de anúncios (AdGuard Home)
+
+O AdGuard Home funciona como o DNS da rede: quando um aparelho pergunta o endereço de um
+domínio de anúncio ou rastreamento, ele responde "não existe" (`0.0.0.0`). Os pedidos
+permitidos são repassados ao Cloudflare de forma criptografada (DNS over HTTPS).
+
+**Estado atual:** em teste só no meu PC. Depois de uma semana sem problemas, a ideia é
+configurar o roteador para a casa toda, com o DNS da operadora como reserva.
+
+**Instalação:** script oficial da AdGuard. Ele foi instalado em `/opt/AdGuardHome` como serviço do systemd.
 
 ## Problemas encontrados e soluções
 
@@ -131,48 +174,6 @@ WantedBy=multi-user.target
 Ativei com `sudo systemctl daemon-reload` e `sudo systemctl enable wifi-sem-economia.service`,
 reiniciei e confirmei `Power save: off` e `status=0/SUCCESS`.
 
-## Estudos de rede
-
-- [Cabeamento estruturado no Packet Tracer](estudos-redes/01-cabeamento-estruturado/)
-
-### IP fixo (reserva no roteador)
-
-O roteador entrega IPs por DHCP com validade de 1 hora, e o IP de um aparelho pode mudar
-(meu PC já passou de 192.168.0.6 para 192.168.0.9).
-Como o `ssh slinky` e a pasta `Z:` dependem do IP do servidor, criei uma reserva no roteador:
-
-| Aparelho | IP | MAC (placa `wlo1`) |
-| --- | --- | --- |
-| slinky | 192.168.0.10 | 14:85:7F:81:21:21 |
-
-Testei reiniciando o servidor: ele voltou com o mesmo IP.
-
-### Firewall (ufw)
-
-Regra geral: bloquear tudo que chega e liberar tudo que sai. Exceções só para a rede de casa (192.168.0.0/24):
-
-| Porta | Serviço |
-| --- | --- |
-| 22/tcp | SSH |
-| 137,138/udp e 139,445/tcp | Samba |
-
-Liberei o SSH **antes** de ligar o firewall e mantive uma sessão SSH aberta como reserva, para não ficar trancado fora do servidor.
-
-**Problema:** depois de ligar o firewall, o `Z:` deu "Nome de usuário ou senha incorretos".
-Essa mensagem mostrou que a conexão chegava ao Samba, então o firewall não era o culpado.
-O Windows não tinha salvado as credenciais do Samba. Remapeei a unidade marcando "Lembrar minhas credenciais".
-
-### Bloqueador de anúncios (AdGuard Home)
-
-O AdGuard Home funciona como o DNS da rede: quando um aparelho pergunta o endereço de um
-domínio de anúncio ou rastreamento, ele responde "não existe" (`0.0.0.0`). Os pedidos
-permitidos são repassados ao Cloudflare de forma criptografada (DNS over HTTPS).
-
-**Estado atual:** em teste só no meu PC. Depois de uma semana sem problemas, a ideia é
-configurar o roteador para a casa toda, com o DNS da operadora como reserva.
-
-**Instalação:** script oficial da AdGuard. Ele foi instalado em `/opt/AdGuardHome` como serviço do systemd.
-
 #### Problema 1: porta 53 ocupada
 
 O DNS usa a porta 53, que já era usada pelo `systemd-resolved`, o DNS interno do Ubuntu.
@@ -228,9 +229,13 @@ flowchart TD
     PC -. DNS .-> Slinky
 ```
 
+## Estudos de rede
+
+- [Cabeamento estruturado no Packet Tracer](estudos-redes/01-cabeamento-estruturado/)
+
 ## Próximos passos
 
-- Segurança: firewall (`ufw`)
-- Redes: reservar o IP do servidor no roteador e montar um bloqueador de anúncios pra rede de casa
-- Automação: Docker, monitoramento e backups agendados
+- Rede: levar o AdGuard Home para a casa toda (DNS da operadora como reserva) e resolver o vazamento de DNS pelo IPv6 no roteador
+- Automação: Docker, painel de monitoramento e alerta de disco cheio no Telegram
+- Backups agendados
 - Hardware: trocar o HD por um SSD e avaliar a expansão de memória
