@@ -218,6 +218,23 @@ Solução no PC: desligar o IPv6 na placa de rede. Na casa toda, isso vai precis
 O Query log mostra os sites que cada aparelho acessa. Antes de usar na casa toda,
 vou avisar a família e reduzir o tempo de retenção dos logs.
 
+### Servidor desligou e o PC ficou sem internet (dez/2026)
+
+**Sintoma:** a internet da casa funcionava, mas no PC nenhum site abria.
+
+**Causa:** o notebook do slinky foi desconectado da tomada, a bateria acabou e ele desligou. O PC estava configurado para usar apenas o slinky (192.168.0.10) como DNS, sem servidor alternativo. Sem o slinky, o PC não conseguia traduzir nomes de sites em endereços IP.
+
+**Diagnóstico:**
+- `ping 8.8.8.8` no slinky: internet funcionando
+- `date`: relógio correto
+- `systemctl status AdGuardHome`: serviço ativo, voltou sozinho ao religar o servidor
+- `nslookup google.com 127.0.0.1`: AdGuard respondendo normalmente
+- `ipconfig /all` no PC: apenas um servidor DNS configurado (192.168.0.10)
+
+**Solução:** configurei o roteador (192.168.0.1) como servidor DNS alternativo no PC. Se o slinky ficar fora do ar, o Windows passa a usar o DNS da operadora automaticamente.
+
+**Aprendizado:** todo serviço que a rede depende precisa de um plano B. Também observei no log do AdGuard (`journalctl`) uma queda rápida de rede no slinky, o que indica que o Wi-Fi é o ponto fraco do servidor; um cabo de rede seria a próxima melhoria.
+
 ## Mapa da rede de casa
 
 ```mermaid
