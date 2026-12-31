@@ -62,6 +62,8 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `sudo ss -tulpn` | Mostra as portas em uso e qual programa usa cada uma. `-t` TCP, `-u` UDP, `-l` só portas escutando, `-p` mostra o programa, `-n` mostra números |
 | `sudo ss -tulpn \| grep ':53 '` | O mesmo, filtrando só a porta 53 |
 | `sudo systemctl restart systemd-resolved` | Reinicia o DNS interno do Ubuntu pra aplicar uma configuração nova |
+| `date` | Mostra a data, a hora e o fuso atuais do servidor |
+| `journalctl -u AdGuardHome -n 10 --no-pager` | Mostra as últimas 10 linhas do registro do serviço AdGuardHome, sem cortar o texto |
 
 **PV, VG e LV (LVM):**
 
@@ -104,11 +106,13 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `ping 192.168.0.10` | Envia 4 pacotes pra um aparelho e mede quanto tempo levam pra voltar. Com um nome (`ping google.com`), o DNS traduz o nome pro IP antes |
 | `tracert google.com` *(Windows)* | Mostra cada "salto" (equipamento) do caminho até o destino. Linhas com `*` são equipamentos que não respondem ao teste, mas repassam os pacotes |
 | `tracert -4 google.com` *(Windows)* | O mesmo, forçando IPv4 (`-4`). Mais fácil de ler, e muitos equipamentos aparecem com nome |
-| `ping -c 3 google.com` | No Linux, o ping não para sozinho. `-c 3` manda só 3 pacotes |
 | `nslookup google.com` *(Windows)* | Pergunta ao DNS o endereço de um site. A linha "Servidor/Address" mostra quem respondeu |
 | `nslookup doubleclick.net 192.168.0.10` *(Windows)* | Pergunta direto a um servidor DNS específico, ignorando a configuração do PC |
 | `ipconfig /flushdns` *(Windows)* | Apaga o cache de DNS do Windows. Precisa do PowerShell como administrador |
 | `ncpa.cpl` *(Windows, em Win + R)* | Abre a lista de placas de rede, onde dá pra ligar ou desligar o IPv6 |
+| `ping -c 4 8.8.8.8` | Testa a conexão com a internet mandando só 4 pacotes. Sem o -c, o ping roda até apertar Ctrl + C |
+| `ping 192.168.0.1` | Testa a conexão com o roteador. Se o roteador responde e o 8.8.8.8 não, o problema é da operadora |
+| `nslookup google.com 127.0.0.1` | Pergunta ao DNS do próprio servidor (AdGuard) qual é o IP do google.com |
 
 **Como ler o resultado:**
 
@@ -138,6 +142,7 @@ Minha cola pessoal de comandos Linux, com explicações escritas por mim conform
 | `Ctrl + C` | Interrompe o programa que está rodando |
 | `comando --help` | Mostra um resumo do que é o comando |
 | `man comando` | Mostra o manual do comando |
+| `q` | Sai de telas como a do systemctl status |
 
 ## SSH e segurança
 
